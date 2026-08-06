@@ -22,9 +22,18 @@ loom {
 
 repositories {
     // Farmer's Delight Refabricated and its dependencies.
+    // Primary source is Cassian's Maven. The old Greenhouse Maven
+    // (repo.greenhouse.house) frequently goes down / fails SSL, which breaks
+    // resolution of vectorwing:FarmersDelight, so it is kept only as a fallback.
+    maven {
+        name = "Cassian's Maven"
+        url = 'https://maven.cassian.cc'
+        content { includeGroup 'vectorwing' }
+    }
     maven {
         name = 'Greenhouse Maven'
         url = 'https://repo.greenhouse.house/releases/'
+        content { includeGroup 'vectorwing' }
     }
     maven { url = 'https://mvn.devos.one/releases/' } // Porting Lib
     maven {

@@ -32,7 +32,7 @@ campfire or cooking-pot block/models.
 - **Fabric API** for 1.20.1.
 - **Farmer's Delight Refabricated** for 1.20.1 (`1.20.1-2.0.17+refabricated` or
   newer), plus its dependencies (Porting Lib, etc.), which Fabric will pull in
-  at build time via the Greenhouse Maven.
+  at build time via Cassian's Maven (`https://maven.cassian.cc`).
 
 ## Build / Run
 
