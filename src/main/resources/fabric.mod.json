@@ -3,7 +3,7 @@
   "id": "project_survival",
   "version": "${version}",
   "name": "Project Survival",
-  "description": "Realism-focused Minecraft survival: calories, heat, water, disease, wet-fuel fire, boiling, wounds, and blinking.",
+  "description": "Realism-focused Minecraft survival: calories, protein/carbs/fat macros, thirst, heat, disease, wounds, and blinking. Built on Farmer's Delight Refabricated for cooking and pot models.",
   "authors": ["MinLOL12", "Arena.ai"],
   "contact": {"sources": "https://github.com/MinLOL12/Project-Survival"},
   "license": "MIT",
@@ -18,6 +18,6 @@
     "fabric-api": ">=0.92.0",
     "minecraft": "~1.20.1",
     "java": ">=17",
-    "geckolib": ">=4.4.0"
+    "farmersdelight": ">=2.0.7"
   }
 }

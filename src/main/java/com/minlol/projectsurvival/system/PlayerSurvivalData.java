@@ -11,6 +11,14 @@ public final class PlayerSurvivalData {
     public double calories = 2200.0;
     public double hydration = 2600.0;
     public double bodyTemperature = 37.0;
+
+    // Macronutrient pools (0..MacroNutrientSystem.MAX_MACRO). Each food refills
+    // some mix of the three; they drain continuously and an unbalanced diet
+    // (one pool far below the others) applies penalties.
+    public double protein = MacroNutrientSystem.MAX_MACRO * 0.6;
+    public double carbs = MacroNutrientSystem.MAX_MACRO * 0.6;
+    public double fat = MacroNutrientSystem.MAX_MACRO * 0.6;
+
     public int stamina = 1000;
     public int openWounds = 0;
     public int untreatedWoundTicks = 0;

@@ -21,7 +21,30 @@ loom {
 }
 
 repositories {
-    maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+    // Farmer's Delight Refabricated and its dependencies.
+    maven {
+        name = 'Greenhouse Maven'
+        url = 'https://repo.greenhouse.house/releases/'
+    }
+    maven { url = 'https://mvn.devos.one/releases/' } // Porting Lib
+    maven {
+        url = 'https://maven.jamieswhiteshirt.com/libs-release' // Reach Entity Attributes
+        content { includeGroup 'com.jamieswhiteshirt' }
+    }
+    maven {
+        url = 'https://jitpack.io/' // Fabric ASM
+        content { excludeGroup 'io.github.fabricators_of_create' }
+    }
+    // Fallback for pulling the Refabricated jar if the Greenhouse mirror is unavailable.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
@@ -29,7 +52,12 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    modImplementation "software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}"
+
+    // Farmer's Delight Refabricated provides the cooking pot, stove, skillet,
+    // cutting board, foods and cooking system we build on.
+    modImplementation("vectorwing:FarmersDelight:${project.fdrf_version}") {
+        exclude group: 'net.fabricmc'
+    }
 }
 
 processResources {
