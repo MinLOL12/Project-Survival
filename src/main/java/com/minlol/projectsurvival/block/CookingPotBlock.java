@@ -3,6 +3,7 @@ package com.minlol.projectsurvival.block;
 import com.minlol.projectsurvival.registry.ModBlocks;
 import com.minlol.projectsurvival.registry.ModItems;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.ShapeContext;
@@ -32,6 +33,13 @@ public class CookingPotBlock extends BlockWithEntity {
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, net.minecraft.world.BlockView world, BlockPos pos, ShapeContext context) { return SHAPE; }
+
+    @Override
+    public BlockRenderType getRenderType(BlockState state) {
+        // Defer rendering to the GeckoLib block-entity renderer so the
+        // 3D cauldron model shows in the world.
+        return BlockRenderType.ENTITYBLOCK_ANIMATED;
+    }
 
     @Nullable
     @Override
