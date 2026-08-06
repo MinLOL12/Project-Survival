@@ -2,6 +2,7 @@ package com.minlol.projectsurvival.block;
 
 import com.minlol.projectsurvival.registry.ModBlocks;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.ShapeContext;
@@ -42,6 +43,14 @@ public class RealisticCampfireBlock extends BlockWithEntity {
     @Override
     public VoxelShape getOutlineShape(BlockState state, net.minecraft.world.BlockView world, BlockPos pos, ShapeContext context) {
         return SHAPE;
+    }
+
+    @Override
+    public BlockRenderType getRenderType(BlockState state) {
+        // Hand rendering over to the GeckoLib block-entity renderer so the
+        // 3D model (log pile + animated flame) is shown instead of the
+        // flat cube_all texture.
+        return BlockRenderType.ENTITYBLOCK_ANIMATED;
     }
 
     @Nullable
