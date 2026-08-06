@@ -15,7 +15,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,14 +47,15 @@ public class ProjectSurvival implements ModInitializer {
 
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
             if (world.isClient || !(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
-            if (hitResult instanceof BlockHitResult blockHit) {
-                BlockPos pos = blockHit.getBlockPos();
-                BlockState state = world.getBlockState(pos);
-                if (state.getFluidState().getFluid() == Fluids.WATER || world.getFluidState(pos.offset(blockHit.getSide())).getFluid() == Fluids.WATER) {
-                    HydrationSystem.drinkRawWater(serverPlayer);
-                    serverPlayer.sendMessage(Text.translatable("message.project_survival.drink_dirty_water"), true);
-                    return ActionResult.SUCCESS;
-                }
+            // UseBlockCallback supplies a BlockHitResult, so no instanceof pattern is
+            // needed here. Keeping this Java 17-compatible also avoids treating the
+            // already-known type as an unconditional pattern.
+            BlockPos pos = hitResult.getBlockPos();
+            BlockState state = world.getBlockState(pos);
+            if (state.getFluidState().getFluid() == Fluids.WATER || world.getFluidState(pos.offset(hitResult.getSide())).getFluid() == Fluids.WATER) {
+                HydrationSystem.drinkRawWater(serverPlayer);
+                serverPlayer.sendMessage(Text.translatable("message.project_survival.drink_dirty_water"), true);
+                return ActionResult.SUCCESS;
             }
             return ActionResult.PASS;
         });
