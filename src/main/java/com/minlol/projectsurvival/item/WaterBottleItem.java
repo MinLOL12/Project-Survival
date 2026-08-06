@@ -17,10 +17,16 @@ import net.minecraft.world.World;
 
 public class WaterBottleItem extends Item {
     private final boolean clean;
-    public WaterBottleItem(boolean clean, Settings settings) { super(settings); this.clean = clean; }
+    public WaterBottleItem(boolean clean, Settings settings) {
+        super(settings);
+        this.clean = clean;
+    }
 
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+        // The item has a (zero-hunger) food component so Farmer's Delight's
+        // cooking pot recognises it as an ingredient/result. Our mixin ignores
+        // WaterBottleItem in the eatFood path, so hydration is applied here.
         user.setCurrentHand(hand);
         return TypedActionResult.consume(user.getStackInHand(hand));
     }

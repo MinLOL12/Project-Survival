@@ -7,6 +7,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 public final class HydrationSystem {
     public static final double MAX_HYDRATION = 3000.0;
 
+    private HydrationSystem() {}
+
     public static void init() {}
 
     public static void tick(ServerPlayerEntity player) {

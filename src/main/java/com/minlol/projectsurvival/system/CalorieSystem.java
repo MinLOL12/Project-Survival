@@ -1,26 +1,23 @@
 package com.minlol.projectsurvival.system;
 
-import com.minlol.projectsurvival.ProjectSurvival;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
-import java.util.HashMap;
-import java.util.Map;
 
 public final class CalorieSystem {
     public static final double MAX_CALORIES = 3500.0;
-    private static final Map<Item, Integer> FOOD_KCAL = new HashMap<>();
 
     public static void init() {
-        registerFoodCalories();
+        FoodDictionary.init();
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
             if (player instanceof ServerPlayerEntity serverPlayer) {
-                Item tool = serverPlayer.getMainHandStack().getItem();
                 boolean chopping = state.isIn(net.minecraft.registry.tag.BlockTags.LOGS);
                 burn(serverPlayer, chopping ? 4.5 : 2.0);
             }
@@ -44,11 +41,17 @@ public final class CalorieSystem {
         if (data.tickCounter % 200 == 0) agePerishableFood(player);
     }
 
+    /**
+     * Applies the food dictionary entry for the stack: adds calories and macros.
+     *
+     * @return true if the stack was recognised as food (and should be consumed)
+     */
     public static boolean consumeFood(ServerPlayerEntity player, ItemStack stack) {
-        Integer kcal = FOOD_KCAL.get(stack.getItem());
-        if (kcal == null) return false;
+        Nutrition nutrition = FoodDictionary.get(stack);
+        if (!nutrition.isFood()) return false;
         PlayerSurvivalData data = PlayerSurvivalData.get(player);
-        data.calories = Math.min(MAX_CALORIES, data.calories + kcal);
+        data.calories = Math.min(MAX_CALORIES, data.calories + nutrition.kcal());
+        MacroNutrientSystem.consume(player, nutrition);
         if (isRiskyFood(stack)) DiseaseSystem.expose(player, DiseaseSystem.IllnessType.FOOD_POISONING, 0.32f);
         return true;
     }
@@ -78,7 +81,15 @@ public final class CalorieSystem {
         return stack.isOf(Items.ROTTEN_FLESH) || stack.isOf(Items.SPIDER_EYE) || stack.isOf(Items.POISONOUS_POTATO)
                 || stack.isOf(Items.CHICKEN) || stack.isOf(Items.BEEF) || stack.isOf(Items.PORKCHOP) || stack.isOf(Items.MUTTON)
                 || stack.isOf(Items.RABBIT) || stack.isOf(Items.COD) || stack.isOf(Items.SALMON) || stack.isOf(Items.TROPICAL_FISH)
-                || stack.isOf(Items.PUFFERFISH) || (stack.hasNbt() && stack.getOrCreateNbt().getBoolean("ProjectSurvivalSpoiled"));
+                || stack.isOf(Items.PUFFERFISH)
+                || stack.isOf(item("farmersdelight:bacon"))
+                || stack.isOf(item("farmersdelight:ham"))
+                || stack.isOf(item("farmersdelight:chicken_cuts"))
+                || stack.isOf(item("farmersdelight:minced_beef"))
+                || stack.isOf(item("farmersdelight:cod_slice"))
+                || stack.isOf(item("farmersdelight:salmon_slice"))
+                || stack.isOf(item("farmersdelight:mutton_chops"))
+                || (stack.hasNbt() && stack.getOrCreateNbt().getBoolean("ProjectSurvivalSpoiled"));
     }
 
     private static void agePerishableFood(ServerPlayerEntity player) {
@@ -96,24 +107,18 @@ public final class CalorieSystem {
                 || stack.isOf(Items.RABBIT) || stack.isOf(Items.COD) || stack.isOf(Items.SALMON) || stack.isOf(Items.TROPICAL_FISH)
                 || stack.isOf(Items.PUFFERFISH) || stack.isOf(Items.COOKED_CHICKEN) || stack.isOf(Items.COOKED_BEEF)
                 || stack.isOf(Items.COOKED_PORKCHOP) || stack.isOf(Items.COOKED_MUTTON) || stack.isOf(Items.COOKED_RABBIT)
-                || stack.isOf(Items.COOKED_COD) || stack.isOf(Items.COOKED_SALMON);
+                || stack.isOf(Items.COOKED_COD) || stack.isOf(Items.COOKED_SALMON)
+                || stack.isOf(item("farmersdelight:bacon"))
+                || stack.isOf(item("farmersdelight:ham"))
+                || stack.isOf(item("farmersdelight:chicken_cuts"))
+                || stack.isOf(item("farmersdelight:minced_beef"))
+                || stack.isOf(item("farmersdelight:cod_slice"))
+                || stack.isOf(item("farmersdelight:salmon_slice"))
+                || stack.isOf(item("farmersdelight:mutton_chops"));
     }
 
-    private static void registerFoodCalories() {
-        FOOD_KCAL.put(Items.APPLE, 95); FOOD_KCAL.put(Items.BAKED_POTATO, 160); FOOD_KCAL.put(Items.BEETROOT, 35);
-        FOOD_KCAL.put(Items.BEETROOT_SOUP, 120); FOOD_KCAL.put(Items.BREAD, 260); FOOD_KCAL.put(Items.CARROT, 30);
-        FOOD_KCAL.put(Items.CHORUS_FRUIT, 45); FOOD_KCAL.put(Items.COOKED_BEEF, 650); FOOD_KCAL.put(Items.COOKED_CHICKEN, 335);
-        FOOD_KCAL.put(Items.COOKED_COD, 210); FOOD_KCAL.put(Items.COOKED_MUTTON, 590); FOOD_KCAL.put(Items.COOKED_PORKCHOP, 710);
-        FOOD_KCAL.put(Items.COOKED_RABBIT, 220); FOOD_KCAL.put(Items.COOKED_SALMON, 410); FOOD_KCAL.put(Items.COOKIE, 75);
-        FOOD_KCAL.put(Items.DRIED_KELP, 15); FOOD_KCAL.put(Items.ENCHANTED_GOLDEN_APPLE, 250); FOOD_KCAL.put(Items.GOLDEN_APPLE, 250);
-        FOOD_KCAL.put(Items.GOLDEN_CARROT, 125); FOOD_KCAL.put(Items.HONEY_BOTTLE, 300); FOOD_KCAL.put(Items.MELON_SLICE, 45);
-        FOOD_KCAL.put(Items.MUSHROOM_STEW, 190); FOOD_KCAL.put(Items.POISONOUS_POTATO, 110); FOOD_KCAL.put(Items.POTATO, 110);
-        FOOD_KCAL.put(Items.PUFFERFISH, 45); FOOD_KCAL.put(Items.PUMPKIN_PIE, 320); FOOD_KCAL.put(Items.RABBIT_STEW, 520);
-        FOOD_KCAL.put(Items.BEEF, 430); FOOD_KCAL.put(Items.CHICKEN, 220); FOOD_KCAL.put(Items.COD, 150);
-        FOOD_KCAL.put(Items.MUTTON, 380); FOOD_KCAL.put(Items.PORKCHOP, 520); FOOD_KCAL.put(Items.RABBIT, 115);
-        FOOD_KCAL.put(Items.SALMON, 280); FOOD_KCAL.put(Items.ROTTEN_FLESH, 180); FOOD_KCAL.put(Items.SPIDER_EYE, 25);
-        FOOD_KCAL.put(Items.SUSPICIOUS_STEW, 150); FOOD_KCAL.put(Items.SWEET_BERRIES, 45); FOOD_KCAL.put(Items.GLOW_BERRIES, 45);
-        FOOD_KCAL.put(Items.TROPICAL_FISH, 70);
-        ProjectSurvival.LOGGER.info("Registered {} vanilla food calorie values.", FOOD_KCAL.size());
+    private static Item item(String id) {
+        // getOrEmpty avoids throwing if the item is somehow absent at runtime.
+        return Registries.ITEM.getOrEmpty(new Identifier(id)).orElse(Items.AIR);
     }
 }
