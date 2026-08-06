@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":[" S ","SCS","LLL"],"key":{"S":{"item":"minecraft:stick"},"C":{"item":"minecraft:charcoal"},"L":{"tag":"minecraft:logs"}},"result":{"item":"project_survival:realistic_campfire","count":1}}

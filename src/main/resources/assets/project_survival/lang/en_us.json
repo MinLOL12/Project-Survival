@@ -1,0 +1,21 @@
+{
+  "itemGroup.project_survival.main": "Project Survival",
+  "block.project_survival.realistic_campfire": "Realistic Campfire",
+  "block.project_survival.cooking_pot": "Iron Cooking Pot",
+  "item.project_survival.dirty_water_bottle": "Dirty Water Bottle",
+  "item.project_survival.clean_water_bottle": "Clean Water Bottle",
+  "item.project_survival.bandage": "Bandage",
+  "item.project_survival.splint": "Splint",
+  "message.project_survival.drink_dirty_water": "You drink untreated water. Boil it next time.",
+  "message.project_survival.drink_clean_water": "Clean water restores hydration.",
+  "message.project_survival.wound_cleaned": "You clean and wrap your wounds.",
+  "message.project_survival.no_wounds": "You have no open wounds.",
+  "message.project_survival.exposed": "You may have been exposed to %s.",
+  "message.project_survival.illness_started": "%s symptoms have started.",
+  "message.project_survival.illness_recovered": "You recovered from %s.",
+  "message.project_survival.fire_wet": "The fuel is too wet to light.",
+  "message.project_survival.fire_fueled": "Added fuel to the campfire.",
+  "message.project_survival.pot_raw": "The pot is filled with raw water.",
+  "message.project_survival.pot_clean": "You bottle boiled clean water.",
+  "message.project_survival.pot_empty": "The pot needs water first."
+}
